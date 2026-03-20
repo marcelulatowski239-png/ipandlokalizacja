@@ -1,26 +1,33 @@
 const express = require('express');
-const fs = require('fs');
+const path = require('path');
 const app = express();
+
 app.use(express.json());
 
-// Obsługa logowania danych
+// Obsługa odbierania danych lokalizacji
 app.post('/log-data', (req, res) => {
     const { lat, lon, acc } = req.body;
     const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
     
-    // Formatowanie linii do notatnika
-    const logEntry = `[${new Date().toLocaleString()}] IP: ${ip} | GPS: ${lat}, ${lon} | Dokładność: ${acc}m\n`;
+    // To wyświetli się w zakładce LOGS na stronie Render
+    console.log("------------------------------------------");
+    console.log(`NOWE TRAFIENIE!`);
+    console.log(`Data: ${new Date().toLocaleString()}`);
+    console.log(`IP: ${ip}`);
+    console.log(`GPS: https://www.google.com/maps?q=${lat},${lon}`);
+    console.log(`Dokładność: ${acc} metrów`);
+    console.log("------------------------------------------");
     
-    // Zapis do pliku wyniki.txt (dopisuje na końcu)
-    fs.appendFileSync('wyniki.txt', logEntry);
-    
-    console.log("ZAPISANO NOWE TRAFIENIE:", logEntry);
     res.sendStatus(200);
 });
 
-// Serwowanie pliku index.html
+// Serwowanie strony głównej (Twojego index.html)
 app.get('/', (req, res) => {
-    res.sendFile(__dirname + '/index.html');
+    res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.listen(3000, () => console.log('Serwer działa na porcie 3000...'));
+// Ustawienie portu pod hosting (Render wymaga process.env.PORT)
+const PORT = process.env.PORT || 10000;
+app.listen(PORT, () => {
+    console.log(`Serwer działa na porcie ${PORT}`);
+});
